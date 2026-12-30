@@ -252,14 +252,21 @@ async function exportDamagedPdfReport() {
 
   const userName = currentUser.name || currentUser.id || "مستخدم النظام";
   const userTitle = currentUser.title || "";
-  const generatedAt = new Date().toLocaleString("en-GB", {
+  const now = new Date();
+  const datePart = now.toLocaleDateString("en-GB", {
     year: "numeric",
     month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
+    day: "2-digit"
   });
+  const timePart = now
+    .toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    })
+    .replace(/\bAM\b/i, "ص")
+    .replace(/\bPM\b/i, "م");
+  const generatedAt = `${datePart} ${timePart}`;
 
   const reportWidth = 1040;
   const marginTop = 7;
@@ -296,30 +303,39 @@ async function exportDamagedPdfReport() {
   `;
 
   const buildHeaderHtml = () => `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #be123c;padding-bottom:10px;margin-bottom:12px;gap:16px;">
-      <div>
-        <h1 style="font-size:20px;font-weight:800;color:#881337;margin:0 0 4px;">تقرير مخزن التوالف والأصناف التالفة</h1>
-        <p style="font-size:12px;color:#475569;margin:0;">بيان تفصيلي بالأصناف المخصومة من الأرصدة التشغيلية ومعاملتها كتوالف</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #be123c;padding-bottom:10px;margin-bottom:12px;gap:16px;width:100%;box-sizing:border-box;">
+      <div style="flex:1 1 520px;min-width:0;text-align:right;direction:rtl;unicode-bidi:isolate;">
+        <h1 style="font-size:20px;font-weight:800;color:#881337;margin:0 0 4px;line-height:1.35;overflow-wrap:anywhere;">تقرير مخزن التوالف والأصناف التالفة</h1>
+        <p style="font-size:12px;color:#475569;margin:0;line-height:1.4;overflow-wrap:anywhere;">بيان تفصيلي بالأصناف المخصومة من الأرصدة التشغيلية ومعاملتها كتوالف</p>
       </div>
-      <div style="text-align:left;font-size:11.5px;color:#334155;line-height:1.7;">
-        <div><strong>النطاق:</strong> ${escapeDamagedHtml(warehouseLabel)}</div>
-        <div><strong>المسؤول:</strong> ${escapeDamagedHtml(userName)}${userTitle ? ` <span>(${escapeDamagedHtml(userTitle)})</span>` : ""}</div>
-        <div><strong>تاريخ الإصدار:</strong> <span dir="ltr" style="unicode-bidi:isolate;">${escapeDamagedHtml(generatedAt)}</span></div>
+      <div dir="rtl" style="flex:0 1 440px;min-width:260px;max-width:440px;text-align:center;font-size:11.5px;color:#334155;line-height:1.8;direction:rtl;unicode-bidi:isolate;overflow-wrap:anywhere;">
+        <div style="direction:rtl;unicode-bidi:isolate;text-align:center;">
+          <strong>النطاق:</strong>
+          <bdi style="direction:rtl;unicode-bidi:isolate;">${escapeDamagedHtml(warehouseLabel)}</bdi>
+        </div>
+        <div style="direction:rtl;unicode-bidi:isolate;text-align:center;">
+          <strong>المسؤول:</strong>
+          <bdi style="direction:rtl;unicode-bidi:isolate;">${escapeDamagedHtml(userName)}</bdi>${userTitle ? ` <bdi style="direction:rtl;unicode-bidi:isolate;">(${escapeDamagedHtml(userTitle)})</bdi>` : ""}
+        </div>
+        <div style="direction:rtl;unicode-bidi:isolate;text-align:center;">
+          <strong>تاريخ الإصدار:</strong>
+          <bdi dir="ltr" style="direction:ltr;unicode-bidi:isolate;">${escapeDamagedHtml(generatedAt)}</bdi>
+        </div>
       </div>
     </div>
 
-    <div style="display:flex;gap:10px;margin-bottom:12px;">
-      <div style="flex:1;min-width:0;border:1px solid #fecdd3;border-right:4px solid #be123c;border-radius:8px;padding:10px 12px;background:#fff1f2;">
-        <div style="font-size:11px;color:#64748b;font-weight:700;">عدد السجلات</div>
-        <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">${filtered.length}</div>
+    <div style="display:flex;gap:10px;margin-bottom:12px;width:100%;box-sizing:border-box;">
+      <div style="flex:1 1 0;min-width:0;border:1px solid #fecdd3;border-left:4px solid #be123c;border-radius:8px;padding:10px 12px;background:#fff1f2;box-sizing:border-box;">
+        <div style="font-size:11px;color:#64748b;font-weight:700;text-align:right;">عدد السجلات</div>
+        <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;text-align:right;">${filtered.length}</div>
       </div>
-      <div style="flex:1;min-width:0;border:1px solid #fecdd3;border-right:4px solid #be123c;border-radius:8px;padding:10px 12px;background:#fff1f2;">
-        <div style="font-size:11px;color:#64748b;font-weight:700;">إجمالي الكميات التالفة</div>
-        <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">${totalQty}</div>
+      <div style="flex:1 1 0;min-width:0;border:1px solid #fecdd3;border-left:4px solid #be123c;border-radius:8px;padding:10px 12px;background:#fff1f2;box-sizing:border-box;">
+        <div style="font-size:11px;color:#64748b;font-weight:700;text-align:right;">إجمالي الكميات التالفة</div>
+        <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;text-align:right;">${totalQty}</div>
       </div>
-      <div style="flex:1;min-width:0;border:1px solid #fecdd3;border-right:4px solid #be123c;border-radius:8px;padding:10px 12px;background:#fff1f2;">
-        <div style="font-size:11px;color:#64748b;font-weight:700;">عدد المخازن</div>
-        <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">${uniqueWarehouses}</div>
+      <div style="flex:1 1 0;min-width:0;border:1px solid #fecdd3;border-left:4px solid #be123c;border-radius:8px;padding:10px 12px;background:#fff1f2;box-sizing:border-box;">
+        <div style="font-size:11px;color:#64748b;font-weight:700;text-align:right;">عدد المخازن</div>
+        <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;text-align:right;">${uniqueWarehouses}</div>
       </div>
     </div>
   `;
